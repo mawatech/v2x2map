@@ -34,6 +34,15 @@ static char info_topic[128];
 
 static esp_timer_handle_t stats_timer_handle;
 
+static void stop_timer_if_running(esp_timer_handle_t timer)
+{
+    esp_err_t err = esp_timer_stop(timer);
+    if (err != ESP_OK && err != ESP_ERR_INVALID_STATE)
+    {
+        ESP_ERROR_CHECK(err);
+    }
+}
+
 static void mqtt_set_connected(bool new_connected)
 {
     if (new_connected != connected)
@@ -280,7 +289,7 @@ void mqtt_stop(void)
         return;
     }
 
-    esp_timer_stop_blocking(stats_timer_handle, 1000);
+    stop_timer_if_running(stats_timer_handle);
 
     esp_mqtt_client_stop(client);
     mqtt_set_connected(false);

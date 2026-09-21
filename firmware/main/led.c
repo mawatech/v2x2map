@@ -60,6 +60,15 @@ static bool eth_led_blink_state;
 
 static uint8_t led_brightness;
 
+static void stop_timer_if_running(esp_timer_handle_t timer)
+{
+    esp_err_t err = esp_timer_stop(timer);
+    if (err != ESP_OK && err != ESP_ERR_INVALID_STATE)
+    {
+        ESP_ERROR_CHECK(err);
+    }
+}
+
 static void set_led_with_brightness(led_indicator_handle_t handle, uint32_t irgb)
 {
     uint8_t i = GET_INDEX(irgb);
@@ -76,7 +85,7 @@ static void set_led_with_brightness(led_indicator_handle_t handle, uint32_t irgb
 
 static void set_eth_led_disconnected(void)
 {
-    esp_timer_stop_blocking(eth_led_timer_handle, 10 / portTICK_PERIOD_MS);
+    stop_timer_if_running(eth_led_timer_handle);
 
     eth_led_state = LED_IRGB(LED_ETH, 0, 0, 0);
     set_led_with_brightness(led_handle, eth_led_state);
@@ -84,7 +93,7 @@ static void set_eth_led_disconnected(void)
 
 static void set_eth_led_connected(void)
 {
-    esp_timer_stop_blocking(eth_led_timer_handle, 10 / portTICK_PERIOD_MS);
+    stop_timer_if_running(eth_led_timer_handle);
 
     eth_led_blink_state = false;
     eth_led_state = LED_IRGB(LED_ETH, 0, 0, 0);
@@ -95,7 +104,7 @@ static void set_eth_led_connected(void)
 
 static void set_eth_led_connected_with_ip(void)
 {
-    esp_timer_stop_blocking(eth_led_timer_handle, 10 / portTICK_PERIOD_MS);
+    stop_timer_if_running(eth_led_timer_handle);
 
     eth_led_state = eth_speed == ETH_SPEED_100M ? LED_ETH_COLOR_100M : LED_ETH_COLOR_10M;
     set_led_with_brightness(led_handle, eth_led_state);
